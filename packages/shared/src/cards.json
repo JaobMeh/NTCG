@@ -1,0 +1,1254 @@
+{
+  "cards": [
+    {
+      "id": "ST01-001",
+      "name": "Naruto Uzumaki",
+      "type": "leader",
+      "color": "red",
+      "rarity": "L",
+      "dmg": 1,
+      "pow": 3,
+      "life": 20,
+      "traits": [
+        "Wind",
+        "Hidden Leaf Village",
+        "Team 7",
+        "Jinchuriki"
+      ],
+      "skills": [
+        {
+          "trigger": "activate_main",
+          "oncePerTurn": true,
+          "text": "Flip 1 of your CHAKRA cards face-down and choose 1 Character: The chosen card gets +3 Power during this turn.",
+          "cost": {
+            "chakra": 1
+          },
+          "effects": [
+            {
+              "do": "modify_stat",
+              "target": {
+                "choose": 1,
+                "type": "character",
+                "owner": "any"
+              },
+              "stat": "pow",
+              "amount": 3,
+              "duration": "turn"
+            }
+          ]
+        },
+        {
+          "trigger": "recovery"
+        }
+      ],
+      "image": "ST01-001.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Starter deck leader (photo shared by Jakob)"
+    },
+    {
+      "id": "ST02-001",
+      "name": "Sasuke Uchiha",
+      "type": "leader",
+      "color": "blue",
+      "rarity": "L",
+      "dmg": 1,
+      "pow": 3,
+      "life": 20,
+      "traits": [
+        "Fire",
+        "Lightning",
+        "Rogue Ninja"
+      ],
+      "skills": [
+        {
+          "trigger": "activate_main",
+          "oncePerTurn": true,
+          "text": "Flip 1 of your CHAKRA cards face-down: Draw 1 card, then exile 1 card from your hand.",
+          "cost": {
+            "chakra": 1
+          },
+          "effects": [
+            {
+              "do": "draw",
+              "amount": 1
+            },
+            {
+              "do": "move",
+              "from": "hand",
+              "to": "exclusion",
+              "choose": 1,
+              "owner": "self"
+            }
+          ]
+        },
+        {
+          "trigger": "recovery"
+        }
+      ],
+      "image": "ST02-001.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Starter deck leader (photo shared by Jakob)",
+      "pruefen": "Assumption: 'exile' puts the card into the Exclusion Area"
+    },
+    {
+      "id": "ST03-001",
+      "name": "Gaara",
+      "type": "leader",
+      "color": "green",
+      "rarity": "L",
+      "dmg": 1,
+      "pow": 3,
+      "life": 20,
+      "traits": [
+        "Wind",
+        "Earth",
+        "Hidden Sand Village",
+        "The Five Kage"
+      ],
+      "skills": [
+        {
+          "trigger": "activate_main",
+          "oncePerTurn": true,
+          "text": "Flip 1 of your CHAKRA cards face-down: If you have 1 or fewer Characters, set your Summon card as active.",
+          "cost": {
+            "chakra": 1
+          },
+          "effects": [
+            {
+              "do": "if",
+              "condition": {
+                "maxOwnCharacters": 1
+              },
+              "then": [
+                {
+                  "do": "ready_summon_card"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "trigger": "recovery"
+        }
+      ],
+      "image": "ST03-001.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Starter deck leader (photo shared by Jakob)",
+      "pruefen": "Color assumed green (teal frame)"
+    },
+    {
+      "id": "N-004",
+      "name": "Naruto Uzumaki",
+      "type": "character",
+      "color": "red",
+      "rarity": "R",
+      "dmg": 1,
+      "pow": 5,
+      "hp": 4,
+      "traits": [
+        "Special",
+        "Jinchuriki",
+        "Hidden Leaf Village",
+        "Team 7"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Rasengan",
+          "timing": "during_your_main",
+          "cost": {
+            "chakra": 2
+          },
+          "text": "K.O. all Characters.",
+          "effects": [
+            {
+              "do": "ko",
+              "target": {
+                "all": true,
+                "type": "character",
+                "owner": "any"
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-004.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Gen Con demo deck (sample card)"
+    },
+    {
+      "id": "N-005",
+      "name": "Gamabunta",
+      "type": "ex_character",
+      "color": "red",
+      "rarity": "C",
+      "dmg": 2,
+      "pow": 10,
+      "hp": 8,
+      "traits": [
+        "Water",
+        "Toad",
+        "Mount Myoboku"
+      ],
+      "summonRequirement": {
+        "text": "Place 1 of your Characters with 10 or more power in your trash.",
+        "cost": [
+          {
+            "do": "move",
+            "from": "field",
+            "to": "trash",
+            "choose": 1,
+            "owner": "self",
+            "filter": {
+              "type": "character",
+              "minPow": 10
+            }
+          }
+        ]
+      },
+      "skills": [
+        {
+          "trigger": "on_summon",
+          "text": "Summon 1 non-EX [Naruto Uzumaki], [Jiraiya], or [Minato Namikaze] Character from your trash.",
+          "effects": [
+            {
+              "do": "summon",
+              "from": "trash",
+              "choose": 1,
+              "filter": {
+                "type": "character",
+                "nameIn": [
+                  "Naruto Uzumaki",
+                  "Jiraiya",
+                  "Minato Namikaze"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-005.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Official website (sample card)",
+      "pruefen": "Rarity shows 'C', unusual for an EX card"
+    },
+    {
+      "id": "N-006",
+      "name": "Jiraiya",
+      "type": "character",
+      "color": "red",
+      "rarity": "SR",
+      "dmg": 1,
+      "pow": 7,
+      "hp": 4,
+      "traits": [
+        "Fire",
+        "The Legendary Sannin",
+        "Hidden Leaf Village"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Fire Style: Toad Flame Bombs",
+          "timing": "during_opponents_attack",
+          "cost": {
+            "chakra": 2
+          },
+          "text": "Choose up to 2 rested Characters: K.O. the chosen cards.",
+          "effects": [
+            {
+              "do": "ko",
+              "target": {
+                "upTo": 2,
+                "type": "character",
+                "owner": "any",
+                "filter": {
+                  "rested": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-006_jiraiya.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026"
+    },
+    {
+      "id": "N-007",
+      "name": "Minato Namikaze",
+      "type": "character",
+      "color": "red",
+      "rarity": "SR",
+      "dmg": 2,
+      "pow": 8,
+      "hp": 8,
+      "traits": [
+        "Wind",
+        "Lightning",
+        "The Five Kage",
+        "Hidden Leaf Village"
+      ],
+      "skills": [
+        {
+          "trigger": "continuous",
+          "timing": "your_turn",
+          "text": "If this Character has 10 or more power, this Character gains Rush.",
+          "effects": [
+            {
+              "do": "grant_keyword",
+              "target": "self",
+              "keyword": "rush",
+              "condition": {
+                "selfMinPow": 10
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-007.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026"
+    },
+    {
+      "id": "N-008",
+      "name": "Shikamaru Nara",
+      "type": "character",
+      "color": "red",
+      "rarity": "C",
+      "dmg": 1,
+      "pow": 6,
+      "hp": 4,
+      "traits": [
+        "Special",
+        "Hidden Leaf Village",
+        "Team 10"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Shadow Possession Jutsu",
+          "timing": "during_opponents_attack",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Summon this card and interrupt that attack.",
+          "effects": [
+            {
+              "do": "summon_self"
+            },
+            {
+              "do": "interrupt_attack"
+            }
+          ]
+        }
+      ],
+      "image": "N-008.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Official website (sample card)"
+    },
+    {
+      "id": "N-009",
+      "name": "Kakashi Hatake",
+      "type": "character",
+      "color": "red",
+      "rarity": "R",
+      "dmg": 1,
+      "pow": 7,
+      "hp": 4,
+      "traits": [
+        "Lightning",
+        "Hidden Leaf Village",
+        "Team 7"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Lightning Blade",
+          "timing": "support_activated",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Negate that card. Then, reduce your life by 2.",
+          "effects": [
+            {
+              "do": "negate",
+              "target": "triggering_card"
+            },
+            {
+              "do": "lose_life",
+              "owner": "self",
+              "amount": 2
+            }
+          ]
+        }
+      ],
+      "image": "N-009_Kakashi.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026",
+      "pruefen": "Image shows number 'K-039' and typo 'Suport Activated' – probably upscaling artifacts"
+    },
+    {
+      "id": "N-010",
+      "name": "Karin",
+      "type": "character",
+      "color": "blue",
+      "rarity": null,
+      "dmg": 1,
+      "pow": 4,
+      "hp": 6,
+      "traits": [
+        "Special",
+        "The Taka"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Hurry up and bite me!",
+          "timing": "during_opponents_attack",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Summon this card and you gain 2 Life.",
+          "effects": [
+            {
+              "do": "summon_self"
+            },
+            {
+              "do": "gain_life",
+              "owner": "self",
+              "amount": 2
+            }
+          ]
+        }
+      ],
+      "image": "N-010.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026",
+      "pruefen": "Rarity not readable on the image"
+    },
+    {
+      "id": "N-011",
+      "name": "Ino Yamanaka",
+      "type": "character",
+      "color": "red",
+      "rarity": "C",
+      "dmg": 2,
+      "pow": 5,
+      "hp": 8,
+      "traits": [
+        "Special",
+        "Hidden Leaf Village",
+        "Team 10"
+      ],
+      "skills": [
+        {
+          "trigger": "activate_main",
+          "oncePerTurn": true,
+          "text": "If you have [Shikamaru Nara] and [Choji Akimichi] on the field, your [Ino Yamanaka], [Shikamaru Nara], and [Choji Akimichi] all gain Rush and +5 power/+1 damage during this turn.",
+          "condition": {
+            "controlsAll": [
+              "Shikamaru Nara",
+              "Choji Akimichi"
+            ]
+          },
+          "effects": [
+            {
+              "do": "grant_keyword",
+              "keyword": "rush",
+              "duration": "turn",
+              "target": {
+                "all": true,
+                "owner": "self",
+                "filter": {
+                  "nameIn": [
+                    "Ino Yamanaka",
+                    "Shikamaru Nara",
+                    "Choji Akimichi"
+                  ]
+                }
+              }
+            },
+            {
+              "do": "modify_stat",
+              "stat": "pow",
+              "amount": 5,
+              "duration": "turn",
+              "target": {
+                "all": true,
+                "owner": "self",
+                "filter": {
+                  "nameIn": [
+                    "Ino Yamanaka",
+                    "Shikamaru Nara",
+                    "Choji Akimichi"
+                  ]
+                }
+              }
+            },
+            {
+              "do": "modify_stat",
+              "stat": "dmg",
+              "amount": 1,
+              "duration": "turn",
+              "target": {
+                "all": true,
+                "owner": "self",
+                "filter": {
+                  "nameIn": [
+                    "Ino Yamanaka",
+                    "Shikamaru Nara",
+                    "Choji Akimichi"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-011.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Official website (sample card)"
+    },
+    {
+      "id": "N-013",
+      "name": "Itachi Uchiha",
+      "type": "character",
+      "color": "blue",
+      "rarity": "SR",
+      "dmg": 2,
+      "pow": 8,
+      "hp": 8,
+      "traits": [
+        "Fire",
+        "Illusion",
+        "Uchiha Clan",
+        "Akatsuki"
+      ],
+      "skills": [
+        {
+          "trigger": "on_summon",
+          "text": "Choose 1 Leader or Character: Reveal the top card of your deck, and if the revealed card has the {Uchiha Clan} type, the selected card cannot attack during your opponent's next turn.",
+          "effects": [
+            {
+              "do": "choose",
+              "as": "target",
+              "count": 1,
+              "types": [
+                "leader",
+                "character"
+              ],
+              "owner": "any"
+            },
+            {
+              "do": "reveal_top",
+              "owner": "self",
+              "count": 1
+            },
+            {
+              "do": "if",
+              "condition": {
+                "revealedHasTrait": "Uchiha Clan"
+              },
+              "then": [
+                {
+                  "do": "cannot_attack",
+                  "target": "target",
+                  "duration": "opponents_next_turn"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "image": "N-013.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Gen Con demo deck (sample card)",
+      "pruefen": "What happens to the revealed card afterwards? Not stated on the card"
+    },
+    {
+      "id": "N-014",
+      "name": "Sasuke Uchiha",
+      "type": "ex_character",
+      "color": "blue",
+      "rarity": "SR",
+      "dmg": 3,
+      "pow": 10,
+      "hp": 11,
+      "traits": [
+        "Fire",
+        "Lightning",
+        "Uchiha Clan",
+        "The Taka"
+      ],
+      "keywords": [
+        "rush"
+      ],
+      "summonRequirement": {
+        "text": "Place 1 of your Characters and 1 of your {The Taka} type Characters in your trash.",
+        "cost": [
+          {
+            "do": "move",
+            "from": "field",
+            "to": "trash",
+            "choose": 1,
+            "owner": "self",
+            "filter": {
+              "type": "character"
+            }
+          },
+          {
+            "do": "move",
+            "from": "field",
+            "to": "trash",
+            "choose": 1,
+            "owner": "self",
+            "filter": {
+              "type": "character",
+              "trait": "The Taka"
+            }
+          }
+        ]
+      },
+      "skills": [
+        {
+          "trigger": "on_summon",
+          "text": "Choose 1 Character: K.O. the chosen card.",
+          "effects": [
+            {
+              "do": "ko",
+              "target": {
+                "choose": 1,
+                "type": "character",
+                "owner": "any"
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-014.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026"
+    },
+    {
+      "id": "N-015",
+      "name": "Sasuke Uchiha",
+      "type": "character",
+      "color": "blue",
+      "rarity": null,
+      "dmg": 1,
+      "pow": 4,
+      "hp": 5,
+      "traits": [
+        "Lightning",
+        "Uchiha Clan"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Chidori: One Thousand Birds",
+          "timing": "during_your_main",
+          "cost": {
+            "chakra": 2
+          },
+          "text": "K.O. all Characters.",
+          "effects": [
+            {
+              "do": "ko",
+              "target": {
+                "all": true,
+                "type": "character",
+                "owner": "any"
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-015.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Gen Con demo deck (sample card)",
+      "pruefen": "Rarity not readable on the image"
+    },
+    {
+      "id": "N-016",
+      "name": "Shisui Uchiha",
+      "type": "character",
+      "color": "blue",
+      "rarity": "R",
+      "dmg": 1,
+      "pow": 5,
+      "hp": 6,
+      "traits": [
+        "Illusion",
+        "Uchiha Clan",
+        "Hidden Leaf Village"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Koto Amatsukami",
+          "timing": "support_activated",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Negate that card. Then, from this turn until the end of your next turn's End Phase, you cannot turn your CHAKRA face-up.",
+          "effects": [
+            {
+              "do": "negate",
+              "target": "triggering_card"
+            },
+            {
+              "do": "restriction",
+              "owner": "self",
+              "rule": "cannot_flip_chakra_face_up",
+              "duration": "until_end_of_your_next_turn"
+            }
+          ]
+        }
+      ],
+      "image": "N-016.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026"
+    },
+    {
+      "id": "DEMO-OROCHIMARU",
+      "name": "Orochimaru",
+      "type": "character",
+      "color": "blue",
+      "rarity": "SR",
+      "dmg": 1,
+      "pow": 4,
+      "hp": 7,
+      "traits": [
+        "Special",
+        "Legendary Sannin",
+        "Hidden Sound Village"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Striking Shadow Snake",
+          "timing": "during_opponents_attack",
+          "cost": {
+            "chakra": 2
+          },
+          "text": "Choose up to 2 rested Characters: K.O. the chosen cards.",
+          "effects": [
+            {
+              "do": "ko",
+              "target": {
+                "upTo": 2,
+                "type": "character",
+                "owner": "any",
+                "filter": {
+                  "rested": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-017.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Gen Con demo card",
+      "pruefen": "No card number printed; file name N-017 is not official"
+    },
+    {
+      "id": "N-019",
+      "name": "Jugo",
+      "type": "character",
+      "color": "blue",
+      "rarity": "C",
+      "dmg": 2,
+      "pow": 9,
+      "hp": 7,
+      "traits": [
+        "Special",
+        "The Taka"
+      ],
+      "skills": [
+        {
+          "trigger": "when_attacking",
+          "text": "Reveal the top card of your deck, and if the revealed card is a [Sasuke Uchiha] or {The Taka} type card other than an EX Character, summon that card.",
+          "effects": [
+            {
+              "do": "reveal_top",
+              "owner": "self",
+              "count": 1
+            },
+            {
+              "do": "if",
+              "condition": {
+                "revealedMatches": {
+                  "anyOf": [
+                    {
+                      "name": "Sasuke Uchiha"
+                    },
+                    {
+                      "trait": "The Taka"
+                    }
+                  ],
+                  "notType": "ex_character"
+                }
+              },
+              "then": [
+                {
+                  "do": "summon",
+                  "from": "revealed"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "image": "N-019.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026",
+      "pruefen": "Effect text on the image is garbled (probably upscaling) – double-check wording"
+    },
+    {
+      "id": "DEMO-SAKURA",
+      "name": "Sakura Haruno",
+      "type": "character",
+      "color": "blue",
+      "rarity": "R",
+      "dmg": 2,
+      "pow": 6,
+      "hp": 4,
+      "traits": [
+        "Taijutsu",
+        "Hidden Leaf Village",
+        "Team 7"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Cha!",
+          "timing": "during_opponents_attack",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Choose 1 Character: Return the chosen card to the owner's hand.",
+          "effects": [
+            {
+              "do": "move",
+              "target": {
+                "choose": 1,
+                "type": "character",
+                "owner": "any"
+              },
+              "to": "owner_hand"
+            }
+          ]
+        }
+      ],
+      "image": "N-020.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Gen Con demo card",
+      "pruefen": "No card number printed; file name N-020 is not official"
+    },
+    {
+      "id": "N-021",
+      "name": "Suigetsu Hozuki",
+      "type": "character",
+      "color": "blue",
+      "rarity": "C",
+      "dmg": 1,
+      "pow": 5,
+      "hp": 5,
+      "traits": [
+        "Water",
+        "The Taka"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Water Transformation Jutsu",
+          "timing": "quick",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Choose 1 Character: Summon this card, and the chosen card will not be affected by your opponent's Support effects during this turn.",
+          "effects": [
+            {
+              "do": "summon_self"
+            },
+            {
+              "do": "protect",
+              "target": {
+                "choose": 1,
+                "type": "character",
+                "owner": "any"
+              },
+              "from": "opponent_support_effects",
+              "duration": "turn"
+            }
+          ]
+        }
+      ],
+      "image": "N-021.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Reveal, Jul 31, 2026"
+    },
+    {
+      "id": "N-NARUTO-EX",
+      "name": "Naruto Uzumaki",
+      "type": "ex_character",
+      "color": "red",
+      "rarity": null,
+      "dmg": 3,
+      "pow": 11,
+      "hp": 10,
+      "traits": [
+        "Wind",
+        "Jinchuriki",
+        "Hidden Leaf Village",
+        "Team 7"
+      ],
+      "keywords": [
+        "rush"
+      ],
+      "summonRequirement": {
+        "text": "Place 1 of your Characters and 1 of your Characters with 10 or more power in your trash.",
+        "cost": [
+          {
+            "do": "move",
+            "from": "field",
+            "to": "trash",
+            "choose": 1,
+            "owner": "self",
+            "filter": {
+              "type": "character"
+            }
+          },
+          {
+            "do": "move",
+            "from": "field",
+            "to": "trash",
+            "choose": 1,
+            "owner": "self",
+            "filter": {
+              "type": "character",
+              "minPow": 10
+            }
+          }
+        ]
+      },
+      "skills": [
+        {
+          "trigger": "on_summon",
+          "text": "Summon up to 1 [Naruto Uzumaki] from your deck or trash with its effects negated.",
+          "effects": [
+            {
+              "do": "summon",
+              "from": "deck_or_trash",
+              "upTo": 1,
+              "negated": true,
+              "filter": {
+                "nameIn": [
+                  "Naruto Uzumaki"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-NARUTO-EX.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Card image shared by Jakob",
+      "pruefen": "Card number and rarity not visible; assumption: the searched deck is not shuffled afterwards"
+    },
+    {
+      "id": "N-022",
+      "name": "Manda",
+      "type": "ex_character",
+      "color": "blue",
+      "rarity": "R",
+      "dmg": 2,
+      "pow": 8,
+      "hp": 10,
+      "traits": [
+        "Special",
+        "Snake"
+      ],
+      "summonRequirement": {
+        "text": "Place 1 of your Characters in your trash.",
+        "cost": [
+          {
+            "do": "move",
+            "from": "field",
+            "to": "trash",
+            "choose": 1,
+            "owner": "self",
+            "filter": {
+              "type": "character"
+            }
+          }
+        ]
+      },
+      "skills": [
+        {
+          "trigger": "on_summon",
+          "text": "Reveal the top card of your deck, and if the revealed card is a non-EX Character, summon that card.",
+          "effects": [
+            {
+              "do": "reveal_top",
+              "owner": "self",
+              "count": 1
+            },
+            {
+              "do": "if",
+              "condition": {
+                "revealedType": "character"
+              },
+              "then": [
+                {
+                  "do": "summon",
+                  "from": "revealed"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "image": "N-022.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Card image shared by Jakob"
+    },
+    {
+      "id": "N-CHOJI",
+      "name": "Choji Akimichi",
+      "type": "character",
+      "color": "red",
+      "rarity": "R",
+      "dmg": 1,
+      "pow": 7,
+      "hp": 3,
+      "traits": [
+        "Taijutsu",
+        "Hidden Leaf Village",
+        "Team 10"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "Expansion Jutsu",
+          "timing": "quick",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Choose 1 Character: Summon this card, and the chosen card's power is doubled during this turn.",
+          "effects": [
+            {
+              "do": "choose",
+              "types": [
+                "character",
+                "ex_character"
+              ],
+              "owner": "any",
+              "count": 1
+            },
+            {
+              "do": "summon_self"
+            },
+            {
+              "do": "modify_stat",
+              "target": "target",
+              "stat": "pow",
+              "multiply": 2,
+              "duration": "turn"
+            }
+          ]
+        }
+      ],
+      "image": "N-CHOJI.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Card image shared by Jakob",
+      "pruefen": "Card number not visible"
+    },
+    {
+      "id": "N-HINATA",
+      "name": "Hinata Hyuga",
+      "type": "character",
+      "color": "red",
+      "rarity": null,
+      "dmg": 1,
+      "pow": 5,
+      "hp": 5,
+      "traits": [
+        "Hyuga Clan",
+        "Hidden Leaf Village",
+        "Team 8"
+      ],
+      "skills": [
+        {
+          "trigger": "support",
+          "name": "[8-TRIGRAM] Air Palm",
+          "timing": "during_opponents_attack",
+          "cost": {
+            "chakra": 1
+          },
+          "text": "Choose 1 non-EX Character: K.O. the chosen card.",
+          "effects": [
+            {
+              "do": "ko",
+              "target": {
+                "choose": 1,
+                "type": "character",
+                "owner": "any",
+                "filter": {
+                  "type": "character"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "image": "N-HINATA.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Card image shared by Jakob",
+      "pruefen": "Card number and rarity not visible"
+    },
+    {
+      "id": "N-TSUNADE",
+      "name": "Tsunade",
+      "type": "character",
+      "color": "green",
+      "rarity": null,
+      "dmg": 3,
+      "pow": 6,
+      "hp": 6,
+      "traits": [
+        "Special",
+        "Hidden Leaf Village"
+      ],
+      "skills": [],
+      "image": "N-TSUNADE.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Photo of a sample card shared by Jakob",
+      "pruefen": "Card number and rarity not visible; color assumed green (teal frame, like Gaara)"
+    },
+    {
+      "id": "PROMO-NARUTO",
+      "name": "Naruto Uzumaki",
+      "type": "character",
+      "color": "red",
+      "rarity": null,
+      "dmg": 3,
+      "pow": 6,
+      "hp": 6,
+      "traits": [
+        "Special",
+        "Hidden Leaf Village"
+      ],
+      "skills": [],
+      "image": "HP2lCTfWQAAPv4L.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Photo of a promo/sample card",
+      "pruefen": "Number and color not clearly visible on the photo; no effect text visible"
+    },
+    {
+      "id": "PROMO-KONAN",
+      "name": "Konan",
+      "type": "character",
+      "color": null,
+      "rarity": null,
+      "dmg": 3,
+      "pow": 6,
+      "hp": 6,
+      "traits": [
+        "Special",
+        "Akatsuki"
+      ],
+      "skills": [],
+      "image": "PROMO-KONAN.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Photo of a promo/sample card",
+      "pruefen": "Foil card, color unclear (dark blue frame, green-blue name bar); number missing; image straightened from a photo"
+    },
+    {
+      "id": "PROMO-HINATA",
+      "name": "Hinata Hyuga",
+      "type": "character",
+      "color": "red",
+      "rarity": null,
+      "dmg": 3,
+      "pow": 6,
+      "hp": 6,
+      "traits": [
+        "Taijutsu",
+        "Hidden Leaf Village"
+      ],
+      "skills": [],
+      "image": "PROMO-HINATA.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Photo of a promo/sample card",
+      "pruefen": "Number missing; image straightened from a photo (finger at the bottom edge)"
+    },
+    {
+      "id": "C-001",
+      "name": "Chakra Card",
+      "type": "chakra",
+      "text": "When using Chakra, turn this card face-down.",
+      "image": "proxy_naruto_tcg_dos_campeoes-2.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Official website (sample card)"
+    },
+    {
+      "id": "S-001",
+      "name": "Summon Card",
+      "type": "summon",
+      "text": "You may rest this card to summon a Character card.",
+      "image": "proxy_naruto_tcg_dos_campeoes-7.jpg",
+      "status": "vorschau",
+      "textLang": "en",
+      "source": "Official website (sample card)"
+    }
+  ],
+  "recoverySkill": {
+    "text": "If it is the second turn or later, rest this card and flip all of your CHAKRA face-up.",
+    "condition": {
+      "minTurn": 2
+    },
+    "cost": [
+      {
+        "do": "rest",
+        "target": "self"
+      }
+    ],
+    "effects": [
+      {
+        "do": "flip_chakra",
+        "faceUp": "all"
+      }
+    ]
+  }
+}
