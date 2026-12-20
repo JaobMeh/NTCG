@@ -179,10 +179,30 @@ export interface EffectFrame {
 
 /** Nächste Schritte im Ablauf (Angriff, Reaktionsfenster, Support auflösen). */
 export type FlowStep =
-  | { kind: 'openChain'; context: 'attack' | 'main' | 'summon' | 'effect'; first: PlayerId }
+  | { kind: 'openChain'; context: 'attack' | 'main' | 'summon' | 'effect'; first: PlayerId; sourceUid?: string; sourcePlayer?: PlayerId }
   | { kind: 'resolveAttack' }
   | { kind: 'resolveSupport'; supportUid: string; triggeringUid?: string }
   | { kind: 'cleanupSupport'; supportUid: string };
+
+/** Für die Anzeige: Ein Support wurde eingesetzt – wer reagiert worauf? */
+export interface ReactionEvent {
+  id: number;
+  player: PlayerId;
+  uid: string;
+  cardId: string;
+  skillName: string;
+  /** Worauf reagiert wird: einen anderen Support, einen Angriff, eine Beschwörung, einen aktivierten Effekt –
+   *  oder nichts (main = selbst in der eigenen Main Phase eingesetzt). */
+  respondsTo: {
+    kind: 'support' | 'attack' | 'summon' | 'effect' | 'main';
+    player?: PlayerId;
+    uid?: string;
+    cardId?: string;
+    /** Bei einem Angriff: das Ziel. */
+    targetCardId?: string;
+    targetLeader?: boolean;
+  };
+}
 
 export interface AttackInfo {
   attackerUid: string;
@@ -223,6 +243,11 @@ export interface GameState {
   chainContext: 'attack' | 'main' | 'summon' | 'effect' | null;
   /** Wie oft hintereinander gepasst wurde; bei 2 wird die Kette aufgelöst. */
   chainPasses: number;
+  /** Was die aktuelle Kette ausgelöst hat (Angreifer, beschworene Karte, Karte mit aktiviertem Effekt). */
+  chainSource: { uid: string; player: PlayerId } | null;
+  /** Die letzten eingesetzten Supports, für die Reaktions-Anzeige (höchstens 20). */
+  reactions: ReactionEvent[];
+  reactionSeq: number;
   modifiers: StatModifier[];
   /** Zeitlich begrenzte Markierungen, z. B. rush, cannot_attack, protected_from_opponent_support,
    *  oder für Spieler (uid = p1/p2) cannot_flip_chakra_face_up. */

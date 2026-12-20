@@ -46,8 +46,12 @@ export function createView(state: GameState, me: PlayerId): GameView {
 }
 
 /** Wer muss gerade handeln? (Für die Anzeige und den lokalen Modus.) */
-export function whoActs(state: Pick<GameState, 'pending' | 'phase' | 'firstPlayer' | 'activePlayer'>): PlayerId {
+export function whoActs(state: Pick<GameState, 'pending' | 'phase' | 'firstPlayer' | 'activePlayer'> & { players: Record<PlayerId, { mulliganDone: boolean }> }): PlayerId {
   if (state.pending) return state.pending.player;
-  if (state.phase === 'mulligan') return state.firstPlayer === 'p1' ? 'p2' : 'p1';
+  if (state.phase === 'mulligan') {
+    // Zuerst entscheidet der zweite Spieler, danach (falls erlaubt) der Startspieler.
+    const second: PlayerId = state.firstPlayer === 'p1' ? 'p2' : 'p1';
+    return state.players[second].mulliganDone ? state.firstPlayer : second;
+  }
   return state.activePlayer;
 }

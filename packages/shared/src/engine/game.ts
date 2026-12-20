@@ -10,12 +10,14 @@ import { DEFAULT_RULES, getCard, resolveCardId } from '../cards.ts';
 import type {
   Action,
   CardInstance,
+  ChainEntry,
   DeckList,
   Effect,
   FlowStep,
   GameState,
   PlayerId,
   PlayerState,
+  ReactionEvent,
   RulesConfig,
   Skill,
 } from '../types.ts';
@@ -105,6 +107,9 @@ export function createGame(opts: CreateGameOptions): GameState {
     rngState: rng,
     nextUid,
     log: [],
+    chainSource: null,
+    reactions: [],
+    reactionSeq: 0,
     pending: null,
     stack: [],
     flow: [],
@@ -230,6 +235,7 @@ function runFlowStep(state: GameState, step: FlowStep): void {
     case 'openChain':
       state.chainContext = step.context;
       state.chainPasses = 0;
+      state.chainSource = step.sourceUid && step.sourcePlayer ? { uid: step.sourceUid, player: step.sourcePlayer } : null;
       givePriority(state, step.first);
       return;
 
@@ -351,7 +357,7 @@ function doSummon(state: GameState, player: PlayerId, uid: string, faceDown: boo
   log(state, faceDown ? `${player} sets a Support face-down.` : `${player} summons ${card.name}.`);
   if (!faceDown) {
     triggerSkills(state, player, inst, 'on_summon');
-    openCutIn(state, player, 'summon');
+    openCutIn(state, player, 'summon', inst.uid);
   }
 }
 
@@ -388,7 +394,7 @@ function doSummonEx(state: GameState, player: PlayerId, uid: string, costTargets
   ps.field.push(inst);
   log(state, `${player} summons the EX Character ${card.name}.`);
   triggerSkills(state, player, inst, 'on_summon');
-  openCutIn(state, player, 'summon');
+  openCutIn(state, player, 'summon', inst.uid);
 }
 
 function doActivateSkill(state: GameState, player: PlayerId, uid: string, skillIndex: number): void {
@@ -412,7 +418,7 @@ function doActivateSkill(state: GameState, player: PlayerId, uid: string, skillI
   if (skill.oncePerTurn) state.usedOncePerTurn.push(key);
   log(state, `${player} activates ${card.name}.`);
   state.stack.push({ controller: player, sourceUid: uid, fromSupport: false, effects: structuredClone(skill.effects ?? []), index: 0, vars: {} });
-  openCutIn(state, player, 'effect');
+  openCutIn(state, player, 'effect', uid);
 }
 
 function doActivateSupport(state: GameState, player: PlayerId, uid: string): void {
@@ -436,6 +442,7 @@ function doActivateSupport(state: GameState, player: PlayerId, uid: string): voi
     payChakra(state, player, skill.cost?.chakra ?? 0);
     inst.faceDown = false;
     const top = state.chain[state.chain.length - 1];
+    recordReaction(state, player, inst, skill.name ?? 'Support', top);
     state.chain.push({ uid, controller: player, triggeringUid: top?.uid });
     state.chainPasses = 0;
     state.pending = null;
@@ -452,6 +459,7 @@ function doActivateSupport(state: GameState, player: PlayerId, uid: string): voi
   payChakra(state, player, skill.cost?.chakra ?? 0);
   inst.faceDown = false;
   state.chain = [{ uid, controller: player }];
+  recordReaction(state, player, inst, skill.name ?? 'Support', undefined, true);
   log(state, `${player} activates ${getCard(inst.cardId).name}: ${skill.name}${from}.`);
   state.flow.unshift({ kind: 'openChain', context: 'main', first: other(player) });
 }
@@ -493,6 +501,7 @@ function closeChain(state: GameState): void {
   }
   state.chain = [];
   state.chainContext = null;
+  state.chainSource = null;
   state.chainPasses = 0;
   state.flow.unshift(...steps);
 }
@@ -564,7 +573,7 @@ function doAttack(state: GameState, player: PlayerId, attackerUid: string, targe
   attacker.rested = true; // Angreifer gehen auf Rest (Bericht)
   state.attack = { attackerUid, attacker: player, target, interrupted: false };
   log(state, `${name} attacks ${target === 'leader' ? 'the Leader' : cardName(state, target)}.`);
-  state.flow.push({ kind: 'openChain', context: 'attack', first: other(player) }, { kind: 'resolveAttack' });
+  state.flow.push({ kind: 'openChain', context: 'attack', first: other(player), sourceUid: attackerUid, sourcePlayer: player }, { kind: 'resolveAttack' });
   triggerSkills(state, player, attacker, 'when_attacking');
 }
 
@@ -643,9 +652,30 @@ function requireIdle(state: GameState, player: PlayerId, phases: ('main' | 'batt
 
 /** Regelbuch v1.4: Nach einer Beschwörung oder einem aktivierten Karteneffekt darf der Gegner mit
  *  passenden Supports (z. B. Quick) einschreiten. Effekte lösen zuerst auf, dann folgt der Cut-in. */
-function openCutIn(state: GameState, player: PlayerId, context: 'summon' | 'effect'): void {
+function openCutIn(state: GameState, player: PlayerId, context: 'summon' | 'effect', sourceUid: string): void {
   if (!state.rules.cutInOnSummonAndEffect) return;
-  state.flow.unshift({ kind: 'openChain', context, first: other(player) });
+  state.flow.unshift({ kind: 'openChain', context, first: other(player), sourceUid, sourcePlayer: player });
+}
+
+/** Merkt sich für die Anzeige, welcher Support worauf reagiert. */
+function recordReaction(state: GameState, player: PlayerId, inst: CardInstance, skillName: string, top: ChainEntry | undefined, ownMain = false): void {
+  let respondsTo: ReactionEvent['respondsTo'];
+  if (ownMain) respondsTo = { kind: 'main' };
+  else if (top) {
+    const loc = locate(state, top.uid);
+    respondsTo = { kind: 'support', player: top.controller, uid: top.uid, cardId: loc?.inst.cardId };
+  } else if (state.chainContext === 'attack' && state.attack) {
+    const a = state.attack;
+    const atk = locate(state, a.attackerUid);
+    const tgt = a.target === 'leader' ? undefined : locate(state, a.target);
+    respondsTo = { kind: 'attack', player: a.attacker, uid: a.attackerUid, cardId: atk?.inst.cardId, targetLeader: a.target === 'leader', targetCardId: tgt?.inst.cardId };
+  } else if (state.chainSource) {
+    const loc = locate(state, state.chainSource.uid);
+    respondsTo = { kind: state.chainContext === 'summon' ? 'summon' : 'effect', player: state.chainSource.player, uid: state.chainSource.uid, cardId: loc?.inst.cardId };
+  } else respondsTo = { kind: 'main' };
+  state.reactionSeq += 1;
+  state.reactions.push({ id: state.reactionSeq, player, uid: inst.uid, cardId: inst.cardId, skillName, respondsTo });
+  if (state.reactions.length > 20) state.reactions.shift();
 }
 
 function supportSkill(inst: CardInstance): Skill | undefined {

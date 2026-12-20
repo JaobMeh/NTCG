@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyAction,
   createGame,
+  whoActs,
   validateDeck,
   DEFAULT_RULES,
   type CardInstance,
@@ -28,9 +29,10 @@ function newGame(): GameState {
   return createGame({ decks: { p1: RED_DECK, p2: BLUE_DECK }, seed: 42, firstPlayer: 'p1', rules: TEST_RULES });
 }
 
-/** Partie direkt bis zum ersten Zug von p1 vorspulen (p2 verzichtet auf den Mulligan). */
+/** Partie direkt bis zum ersten Zug von p1 vorspulen (beide verzichten auf den Mulligan). */
 function startedGame(): GameState {
-  return applyAction(newGame(), { type: 'mulligan', player: 'p2', redraw: false });
+  const g = applyAction(newGame(), { type: 'mulligan', player: 'p2', redraw: false });
+  return applyAction(g, { type: 'mulligan', player: 'p1', redraw: false });
 }
 
 /** Spult bis zu Zug 3 vor (p1 ist dran, ab jetzt darf angegriffen werden). */
@@ -86,11 +88,24 @@ describe('Spielvorbereitung', () => {
     }
   });
 
-  it('nur der zweite Spieler darf einen Mulligan machen', () => {
+  it('beide Spieler dürfen einmal neu ziehen, zuerst der zweite Spieler', () => {
     const g = newGame();
+    expect(whoActs(g)).toBe('p2');
+    const a = applyAction(g, { type: 'mulligan', player: 'p2', redraw: true });
+    expect(a.players.p2.hand).toHaveLength(5);
+    expect(a.phase).toBe('mulligan');
+    expect(whoActs(a)).toBe('p1');
+    expect(() => applyAction(a, { type: 'mulligan', player: 'p2', redraw: true })).toThrow();
+    const b = applyAction(a, { type: 'mulligan', player: 'p1', redraw: true });
+    expect(b.players.p1.hand).toHaveLength(6); // 5 neu gezogen + 1 im ersten Zug
+    expect(b.phase).toBe('main');
+  });
+
+  it('mit der Regelbuch-Einstellung darf nur der zweite Spieler neu ziehen', () => {
+    const g = createGame({ decks: { p1: RED_DECK, p2: BLUE_DECK }, seed: 42, firstPlayer: 'p1', rules: { ...TEST_RULES, mulliganOnlySecondPlayer: true } });
     expect(() => applyAction(g, { type: 'mulligan', player: 'p1', redraw: true })).toThrow();
     const after = applyAction(g, { type: 'mulligan', player: 'p2', redraw: true });
-    expect(after.players.p2.hand).toHaveLength(5);
+    expect(after.phase).toBe('main');
   });
 
   it('der Startspieler zieht im ersten Zug nur 1 Karte, danach 2 pro Zug', () => {

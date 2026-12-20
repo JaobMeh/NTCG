@@ -11,6 +11,7 @@ function game(): GameState {
   // Supports aus der Hand sind hier aus, damit zufällige Handkarten die Kette nicht beeinflussen (eigener Test unten).
   let g = createGame({ decks: { p1: RED, p2: BLUE }, seed: 7, firstPlayer: 'p1', rules: { ...DEFAULT_RULES, maxCopies: 50, supportFromHand: false } });
   g = applyAction(g, { type: 'mulligan', player: 'p2', redraw: false });
+  g = applyAction(g, { type: 'mulligan', player: 'p1', redraw: false });
   g = applyAction(g, { type: 'endTurn', player: 'p1' });
   g = applyAction(g, { type: 'endTurn', player: 'p2' });
   return g;
@@ -201,6 +202,19 @@ describe('Negate', () => {
     expect(trashIds(g, 'p2')).toContain('N-008'); // Shikamaru negiert, landet im Trash
     expect(g.players.p2.life).toBe(19); // Angriff wurde nicht unterbrochen
     expect(g.players.p1.life).toBe(18); // Kakashi kostet 2 Life
+  });
+
+  it('merkt sich für die Anzeige, wer worauf reagiert', () => {
+    let g = game();
+    put(g, 'p1', 'N-009', 'support');
+    const shika = put(g, 'p2', 'N-008', 'support');
+    g = act(g, { type: 'attack', player: 'p1', attackerUid: leader(g, 'p1'), target: 'leader' });
+    g = act(g, { type: 'activateSupport', player: 'p2', uid: shika });
+    g = act(g, { type: 'activateSupport', player: 'p1', uid: g.players.p1.support[0].uid });
+    const [r1, r2] = g.reactions;
+    expect(r1).toMatchObject({ player: 'p2', cardId: 'N-008', respondsTo: { kind: 'attack', player: 'p1', cardId: 'ST01-001', targetLeader: true } });
+    expect(r2).toMatchObject({ player: 'p1', cardId: 'N-009', respondsTo: { kind: 'support', player: 'p2', cardId: 'N-008' } });
+    expect(r2.id).toBeGreaterThan(r1.id);
   });
 
   it('Shisui (N-016): negiert und sperrt das Chakra-Offendrehen bis zum Ende des nächsten eigenen Zugs', () => {

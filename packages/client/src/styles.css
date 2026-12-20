@@ -453,3 +453,43 @@ h1.brand img { height: 112px; width: auto; display: block; margin-left: -18px; }
 .mini.summon-sick img, .mini.summon-sick .mini-drawn { filter: grayscale(0.65) brightness(0.88); transition: filter 0.4s; }
 
 .notice { background: #fff4e6; border: 1px solid #ffd8a8; color: #a5470b; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+
+/* ---------- Karte folgt beim Ziehen dem Mauszeiger ---------- */
+.drag-ghost { position: fixed; z-index: 400; pointer-events: none; width: 96px; transform: translate(-50%, -60%) rotate(-4deg); filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+.drag-ghost .mini { width: 96px !important; height: auto; }
+.hand-fan .mini.dimmed, .area .mini.dimmed { opacity: 0.3; }
+
+/* ---------- Reaktions-Anzeige: wer reagiert worauf ---------- */
+.reaction-banner {
+  position: fixed; left: 50%; top: 10px; z-index: 350; color: #212529;
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 20px; border-radius: 14px;
+  background: rgba(255, 251, 245, .97); border: 2px solid #f08c00;
+  box-shadow: 0 16px 40px rgba(0,0,0,.28);
+  transform: translateX(-50%);
+  animation: reaction-in .28s ease-out, reaction-out .35s ease-in 2.45s forwards;
+  cursor: pointer; max-width: min(720px, 92vw);
+}
+.reaction-banner.theirs { border-color: #c92a2a; }
+.reaction-card { position: relative; width: 92px; flex: none; }
+.reaction-card .mini { width: 92px !important; height: auto; }
+.reaction-card.support { animation: reaction-pop .45s ease-out .12s both; }
+.reaction-tag {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  background: #343a40; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+}
+.reaction-card.support .reaction-tag { background: #f08c00; }
+.reaction-banner.theirs .reaction-card.support .reaction-tag { background: #c92a2a; }
+.reaction-arrow { font-size: 34px; color: #f08c00; font-weight: 700; animation: reaction-nudge .8s ease-in-out infinite alternate; }
+.reaction-banner.theirs .reaction-arrow { color: #c92a2a; }
+.reaction-text { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
+.reaction-text b { font-size: 17px; color: #212529; }
+.reaction-skill { font-weight: 600; color: #a5470b; }
+.reaction-banner.theirs .reaction-skill { color: #a51111; }
+.reaction-to { color: #495057; font-size: 14px; }
+.reaction-text small { color: #868e96; }
+@keyframes reaction-in { from { opacity: 0; transform: translate(-50%, -14px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes reaction-out { to { opacity: 0; transform: translate(-50%, -8px); } }
+@keyframes reaction-pop { from { opacity: 0; transform: translateX(30px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes reaction-nudge { from { transform: translateX(4px); } to { transform: translateX(-4px); } }

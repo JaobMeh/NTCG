@@ -29,7 +29,8 @@ export const DEFAULT_RULES: RulesConfig = {
   chakraCount: 5,
   recoveryFromTurn: 2, // Leader-Karten: "From your second turn or later" – eigener Zug, nicht der Zugzähler beider Spieler
   summonsPerTurn: 1,
-  mulliganOnlySecondPlayer: true,
+  // Regelbuch v1.4: nur Spieler 2. Auf Jakobs Wunsch dürfen im Simulator beide Spieler einmal neu ziehen.
+  mulliganOnlySecondPlayer: false,
   exUsesSummonCard: false, // Annahme
   noAttacksUntilTurn: 2,
   attackOnlyRestedCharacters: true,

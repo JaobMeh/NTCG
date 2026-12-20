@@ -13,6 +13,8 @@ import { CardView } from '../CardView.tsx';
 import { CARD_BACK, MiniCard, type Badge } from './MiniCard.tsx';
 import { PileStack } from './PileStack.tsx';
 import { FloatingDialog } from './FloatingDialog.tsx';
+import { DragGhost, EMPTY_DRAG_IMAGE } from './DragGhost.tsx';
+import { ReactionBanner } from './ReactionBanner.tsx';
 import { findCard, hasFlag, nameLog, opponentOf, stat, visible, type PlayerAction, type ZoneName } from './helpers.ts';
 
 export interface BoardProps {
@@ -36,6 +38,8 @@ interface MenuItem {
 interface Drag {
   uid: string;
   zone: ZoneName;
+  cardId: string;
+  start: { x: number; y: number };
 }
 /** Was rechts in der Vorschau steht: eine echte Karte (uid) oder eine feste Karte wie Chakra/Summon. */
 type Preview = { uid: string } | { cardId: string; note: string } | null;
@@ -197,8 +201,10 @@ export function Board({ view, names, act, error, onDismissError, showImages, onL
   function startDrag(e: DragEvent, uid: string, zone: ZoneName) {
     e.dataTransfer.setData('text/plain', uid);
     e.dataTransfer.effectAllowed = 'move';
+    if (EMPTY_DRAG_IMAGE) e.dataTransfer.setDragImage(EMPTY_DRAG_IMAGE, 0, 0);
     setMenu(null);
-    setDrag({ uid, zone });
+    const cardId = visible(findCard(view, uid)?.card)?.cardId ?? '';
+    setDrag({ uid, zone, cardId, start: { x: e.clientX, y: e.clientY } });
   }
 
   function canDrag(c: VisibleCard, owner: PlayerId, zone: ZoneName): boolean {
@@ -277,6 +283,7 @@ export function Board({ view, names, act, error, onDismissError, showImages, onL
         }
         highlight={highlightSet.has(c.uid)}
         dropTarget={isTarget}
+        dimmed={drag?.uid === c.uid}
         badges={inst ? badgesFor(inst, zone) : []}
         onClick={(e) => clickCard(e, c.uid, owner, zone)}
         onHover={() => inst && !menu && setPreview({ uid: c.uid })}
@@ -462,7 +469,9 @@ export function Board({ view, names, act, error, onDismissError, showImages, onL
           'Decide on your opening hand …',
           `Mulligan${who}`,
           <>
-            <span>You go second and may redraw your opening hand once (mulligan).</span>
+            <span>
+              {me === view.firstPlayer ? 'You go first' : 'You go second'} and may redraw your opening hand once (mulligan).
+            </span>
             <button onClick={() => act({ type: 'mulligan', redraw: true })}>Mulligan</button>
             <button className="secondary" onClick={() => act({ type: 'mulligan', redraw: false })}>Keep hand</button>
           </>,
@@ -626,6 +635,8 @@ export function Board({ view, names, act, error, onDismissError, showImages, onL
         </div>
       )}
       {notice && <div className="toast info">{notice}</div>}
+      <ReactionBanner view={view} names={names} showImages={showImages} localMode={localMode} />
+      {drag?.cardId && <DragGhost cardId={drag.cardId} showImages={showImages} start={drag.start} />}
 
       <aside className="hand-col" onClick={(e) => e.stopPropagation()}>
         <div className="panel-top">
