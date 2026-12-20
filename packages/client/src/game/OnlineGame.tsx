@@ -5,8 +5,11 @@ import type { DeckList, GameView, PlayerId } from '@naruto-tcg/shared';
 import { Board } from './Board.tsx';
 import type { PlayerAction } from './helpers.ts';
 
-// Standard: Server auf demselben Rechner bzw. derselben Adresse wie die Webseite, Port 3001.
-const SERVER_URL = import.meta.env.VITE_SERVER_URL ?? `${location.protocol}//${location.hostname}:3001`;
+// Entwicklung (Vite auf Port 5173/4173): Server auf derselben Adresse, Port 3001.
+// Im Betrieb liefert der Server die Webseite selbst aus, dann ist es dieselbe Adresse.
+const DEV_PORTS = ['5173', '4173'];
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ?? (DEV_PORTS.includes(location.port) ? `${location.protocol}//${location.hostname}:3001` : location.origin);
 
 interface Props {
   deck: DeckList;

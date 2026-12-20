@@ -96,3 +96,18 @@ revealed cards stay on top of the deck; only Characters with a Support effect ca
 Recovery only in your own Main Phase (the rulebook says this is not confirmed yet); max 4 copies per card (the
 demo decks used 3). All rule switches are in `DEFAULT_RULES` (`packages/shared/src/cards.ts`), e.g.
 `separateBattlePhase` brings back the Battle Phase from the fan infographic.
+
+## Hosting (playing online without your own PC)
+
+In production the Node server also serves the built website, so everything runs under one address:
+
+```bash
+npm ci --include=dev
+npm run build   # builds the website into packages/client/dist
+npm start       # server + website on $PORT (default 3001)
+```
+
+`render.yaml` sets this up on [Render](https://render.com) (free plan): sign in with GitHub, choose
+**New → Blueprint**, pick this repository, done. Every push to `main` deploys again automatically. On the free plan
+the server goes to sleep after 15 minutes without players; the first visit after that takes about a minute.
+

@@ -4,6 +4,9 @@
 
 import { createServer } from 'node:http';
 import { randomInt } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
 import {
   TESTMODE_RULES,
@@ -26,9 +29,31 @@ interface Room {
 const rooms = new Map<string, Room>();
 const PORT = Number(process.env.PORT ?? 3001);
 
-const http = createServer((_req, res) => {
-  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
-  res.end('NTCG server is running.');
+// Im Betrieb liefert der Server auch die gebaute Webseite aus (packages/client/dist), damit alles unter
+// einer Adresse läuft. Ohne Build (Entwicklung) antwortet er nur mit einem Lebenszeichen.
+const CLIENT_DIST = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../client/dist');
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json',
+};
+
+const http = createServer((req, res) => {
+  if (!existsSync(join(CLIENT_DIST, 'index.html'))) {
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('NTCG server is running.');
+    return;
+  }
+  const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]);
+  let file = normalize(join(CLIENT_DIST, urlPath));
+  if (!file.startsWith(CLIENT_DIST)) {
+    res.writeHead(403).end();
+    return;
+  }
+  if (!existsSync(file) || statSync(file).isDirectory()) file = join(CLIENT_DIST, 'index.html'); // Seite neu laden geht immer
+  const type = MIME[extname(file).toLowerCase()] ?? 'application/octet-stream';
+  const cache = file.includes(`${join(CLIENT_DIST, 'assets')}`) ? 'public, max-age=31536000, immutable' : 'no-cache';
+  res.writeHead(200, { 'content-type': type, 'cache-control': cache });
+  res.end(readFileSync(file));
 });
 // Im Testbetrieb sind alle Herkünfte erlaubt; für den echten Betrieb CLIENT_ORIGIN setzen.
 const io = new Server(http, { cors: { origin: process.env.CLIENT_ORIGIN ?? '*' } });

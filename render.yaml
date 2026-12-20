@@ -1,0 +1,9 @@
+# Render-Blueprint: eine Web-App, die Spielserver und Webseite zusammen ausliefert.
+services:
+  - type: web
+    name: ntcg
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
