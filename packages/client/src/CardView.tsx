@@ -8,7 +8,7 @@ export function CardView({ card, showImages }: { card: CardDef; showImages: bool
   if (showImages && card.image && !broken) {
     return (
       <figure className="card-image" title={card.pruefen ? `To check: ${card.pruefen}` : undefined}>
-        <img src={`/cards/${card.image}`} alt={card.name} loading="lazy" onError={() => setBroken(true)} />
+        <img src={`${import.meta.env.BASE_URL}cards/${card.image}`} alt={card.name} loading="lazy" onError={() => setBroken(true)} />
         <figcaption>Source: {card.source}</figcaption>
       </figure>
     );

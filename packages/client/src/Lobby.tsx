@@ -1,6 +1,9 @@
 // Startmenü: Deck wählen und lokal oder online spielen.
 import { useState } from 'react';
 import { getCard } from '@naruto-tcg/shared';
+
+// Auf GitHub Pages gibt es keinen Spielserver (außer er ist über VITE_SERVER_URL eingetragen).
+const NO_SERVER = location.hostname.endsWith('github.io') && !import.meta.env.VITE_SERVER_URL;
 import type { NamedDeck } from './decks/storage.ts';
 
 export type StartChoice =
@@ -43,12 +46,16 @@ export function Lobby({ onStart, decks, onOpenBuilder }: { onStart: (c: StartCho
 
       <section className="lobby-card">
         <h2>Online game</h2>
-        <p>Play someone else with a room code. The server has to be running (<code>npm run dev</code>).</p>
+        {NO_SERVER ? (
+          <p className="notice">Online play needs the NTCG game server, which this version of the site (GitHub Pages) doesn't have yet. Local games and the Deck Builder work.</p>
+        ) : (
+          <p>Play someone else with a room code. The server has to be running (<code>npm run dev</code>).</p>
+        )}
         <DeckSelect decks={decks} label="Your deck" value={online} onChange={setOnline} />
-        <button onClick={() => onStart({ kind: 'create', deck: online })}>Create room</button>
+        <button disabled={NO_SERVER} onClick={() => onStart({ kind: 'create', deck: online })}>Create room</button>
         <div className="join-row">
           <input placeholder="Room code" value={code} maxLength={5} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-          <button disabled={code.length !== 5} onClick={() => onStart({ kind: 'join', deck: online, code })}>
+          <button disabled={NO_SERVER || code.length !== 5} onClick={() => onStart({ kind: 'join', deck: online, code })}>
             Join room
           </button>
         </div>

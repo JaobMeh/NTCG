@@ -3,7 +3,7 @@ import { getCard } from '@naruto-tcg/shared';
 import { useState, type DragEvent, type MouseEvent } from 'react';
 
 /** Kartenrückseite (hochgeladenes Bild); ohne Bilder wird die gezeichnete Rückseite genutzt. */
-export const CARD_BACK = '/cards/card-back.png';
+export const CARD_BACK = `${import.meta.env.BASE_URL}cards/card-back.png`;
 
 export interface Badge {
   text: string;
@@ -81,7 +81,7 @@ export function MiniCard(p: Props) {
   return (
     <div {...common} title={p.title ?? card.name}>
       {useImage ? (
-        <img src={`/cards/${card.image}`} alt={card.name} onError={() => setBroken(true)} draggable={false} />
+        <img src={`${import.meta.env.BASE_URL}cards/${card.image}`} alt={card.name} onError={() => setBroken(true)} draggable={false} />
       ) : card.type === 'chakra' ? (
         <div className="mini-drawn chakra-face">
           <div className="swirl" />

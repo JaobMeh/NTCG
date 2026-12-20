@@ -451,3 +451,5 @@ h1.brand img { height: 112px; width: auto; display: block; margin-left: -18px; }
 
 /* Gerade beschworen, kann noch nicht angreifen */
 .mini.summon-sick img, .mini.summon-sick .mini-drawn { filter: grayscale(0.65) brightness(0.88); transition: filter 0.4s; }
+
+.notice { background: #fff4e6; border: 1px solid #ffd8a8; color: #a5470b; border-radius: 8px; padding: 8px 10px; font-size: 13px; }

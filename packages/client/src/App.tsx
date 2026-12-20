@@ -41,7 +41,7 @@ export function App() {
     <main className={page === 'builder' ? 'wide' : ''}>
       <header className="top">
         <h1 className="brand">
-          <img src="/ntcg-logo.svg" alt="NTCG – Naruto Card Game Simulator" />
+          <img src={`${import.meta.env.BASE_URL}ntcg-logo.svg`} alt="NTCG – Naruto Card Game Simulator" />
         </h1>
         <p>
           Unofficial, non-commercial fan project. All rights to NARUTO and the NARUTO CARD GAME belong to their respective
